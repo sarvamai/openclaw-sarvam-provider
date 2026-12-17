@@ -70,13 +70,15 @@ Choose a level with `/think <level>` or `openclaw agent --thinking <level>`. Ope
 `reasoning_effort`; `off` sends `none`, which turns reasoning off.
 
 - GLM-5.3 and GLM-5.3 Flash always reason and accept only `low`, `high` and `max`. GLM-5.3 defaults to `high`
-  here, not to the server's `max`: on long tasks, `max` can spend the whole output cap on reasoning and return no
-  answer. Short tasks finish fine at `max`.
+  here, not to the server's `max`: on long tasks, `max` can reason for tens of thousands of tokens more than `high`,
+  and reasoning is billed as output. Short tasks use little reasoning at either level.
 - Qwen 3.8 27B reasons unless thinking is off; it has no effort levels.
 - Gemma 4 reasons only when you choose a level.
 - Gemma 4 keeps its prompt cache per replica, so every turn of a session carries the same `x-session-affinity`
   header and reaches the same replica.
-- Every request carries a 32,768-token output cap (8,192 on Sarvam 105B Conversations). Reasoning counts toward it.
+- Each model's output cap is its full output limit (for example 131,072 on GLM-5.3 and 384,000 on DeepSeek V4.1
+  Flash), so long reasoning tasks are not cut off before the answer. Reasoning counts toward it, and OpenClaw lowers
+  the cap to fit the context window when the prompt is long.
 - Sarvam 105B Conversations is the voice-agent variant and runs without reasoning.
 
 Prices in the catalog are Sarvam's rupee list prices per million tokens, converted to US dollars at ₹94 per USD
@@ -91,14 +93,20 @@ To send requests through your own OpenAI-compatible gateway in front of Sarvam, 
 {
   models: {
     providers: {
-      sarvam: { baseUrl: "https://llm-gateway.example.com/v2", models: [] },
+      sarvam: {
+        baseUrl: "https://llm-gateway.example.com/v2",
+        models: [{ id: "sarvam-105b" }, { id: "glm5.3" }],
+      },
     },
   },
 }
 ```
 
-The key you saved for Sarvam is sent to that gateway with chat requests. The model listing is read from the
-gateway's `/models` without a key; if the gateway requires one there, the plugin uses its bundled catalog.
+List the models you use under `models`. OpenClaw does not read a custom endpoint's model list, so a model left
+out is sent without its catalog entry: no thinking levels, output cap or context window. Listed models keep the
+plugin's catalog entry, but may not start at the plugin's default thinking level; choose one with `/think`.
+
+The key you saved for Sarvam is sent to that gateway with chat requests.
 
 ## What is sent where
 
