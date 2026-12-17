@@ -108,10 +108,12 @@ describe("live model discovery", () => {
   });
 
   // Accepted `reasoning_effort` values and server defaults from the model pages on docs.sarvam.ai
-  // (Open-weight models > Reasoning, and the Sarvam 105B page), checked 2026-12-17.
+  // (Open-weight models > Reasoning, and the Sarvam 105B page), checked 2026-12-17. GLM-5.3 is the
+  // exception: the server defaults to `max`, which can spend the whole output cap on reasoning,
+  // so the plugin defaults it to `high` and keeps `max` as an opt-in.
   it.each([
     ["sarvam-105b", ["none", "low", "medium", "high"], "low"],
-    ["glm5.3", ["low", "high", "max"], "max"],
+    ["glm5.3", ["low", "high", "max"], "high"],
     ["glm5.3-flash", ["low", "high", "max"], "high"],
     ["deepseekv4.1-flash-1214", ["none", "low", "high", "max"], "high"],
     ["deepseekv4.1-flash-1017", ["none", "low", "high", "max"], "high"],
@@ -198,6 +200,53 @@ describe("live model discovery", () => {
       resolveProviderAuth: () => ({ apiKey: "contract-test-key", mode: "api_key", source: "env" }),
     } as ProviderCatalogContext);
     expect(result).toMatchObject({ outcomes: [{ provider: "sarvam", status: outcome }] });
+  });
+});
+
+describe("output cap of a model the catalog does not describe", () => {
+  it("is a quarter of the window, so a small-window model keeps room for the prompt", async () => {
+    serveListing({
+      object: "list",
+      data: [
+        ...sarvamListing.data,
+        { id: "sarvam-small", object: "model", type: "chat", access: "standard", context_length: 32768 },
+      ],
+    });
+    const models = (await runSarvamCatalog()).models ?? [];
+    expect(models.find((model) => model.id === "sarvam-small")?.maxTokens).toBe(8192);
+    // A catalog model keeps its own cap.
+    expect(models.find((model) => model.id === "sarvam-105b")?.maxTokens).toBe(32_768);
+  });
+});
+
+describe("transport turn headers", () => {
+  function turnHeaders(modelId: string, sessionId?: string) {
+    const state = registerSarvamProvider().resolveTransportTurnState?.({
+      provider: "sarvam",
+      modelId,
+      sessionId,
+      turnId: "turn-1",
+      attempt: 0,
+      transport: "stream",
+    });
+    return state?.headers ?? {};
+  }
+
+  it("identifies the plugin on every request", () => {
+    for (const id of ["sarvam-105b", "glm5.3", "gemma4"]) {
+      expect(turnHeaders(id, "s-1")["User-Agent"]).toMatch(/^openclaw-sarvam-provider\/\d+\.\d+\.\d+/);
+    }
+  });
+
+  it("pins every turn of a Gemma 4 session to one replica with the session id", () => {
+    expect(turnHeaders("gemma4", "s-1")["x-session-affinity"]).toBe("s-1");
+    expect(turnHeaders("gemma4", "s-1")).toEqual(turnHeaders("gemma4", "s-1"));
+  });
+
+  it("sends no session affinity for other models or without a session", () => {
+    expect(turnHeaders("sarvam-105b", "s-1")).not.toHaveProperty("x-session-affinity");
+    expect(turnHeaders("gemma4")).not.toHaveProperty("x-session-affinity");
+    expect(turnHeaders("gemma4", "  ")).not.toHaveProperty("x-session-affinity");
   });
 });
 

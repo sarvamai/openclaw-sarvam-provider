@@ -5,8 +5,10 @@ import {
 } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
 import manifest from "./openclaw.plugin.json" with { type: "json" };
+import packageJson from "./package.json" with { type: "json" };
 
 const PROVIDER_ID = "sarvam";
+const USER_AGENT = `openclaw-sarvam-provider/${packageJson.version}`;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -95,6 +97,18 @@ function withListedThinking(
   } as ModelDefinitionConfig;
 }
 
+/**
+ * A model the catalog does not describe gets an output cap of a quarter of its window, at most the
+ * cap shared discovery gives it, so a small-window model keeps room for the prompt.
+ */
+function withWindowedOutputCap(model: ModelDefinitionConfig): ModelDefinitionConfig {
+  const { contextWindow, maxTokens } = model as { contextWindow?: number; maxTokens?: number };
+  if (typeof contextWindow !== "number" || typeof maxTokens !== "number") {
+    return model;
+  }
+  return { ...model, maxTokens: Math.min(maxTokens, Math.floor(contextWindow / 4)) };
+}
+
 export function projectSarvamModels(
   rows: readonly unknown[],
   fallback: ModelProviderConfig,
@@ -109,11 +123,32 @@ export function projectSarvamModels(
   }
   return buildOpenAICompatibleLiveModels(rows.map(toSharedRow), fallback, ({ record }) =>
     isServerlessChatModel(record),
-  ).map((model) =>
-    catalogIds.has(model.id) || !listedReasoning.has(model.id)
-      ? model
-      : withListedThinking(model, listedReasoning.get(model.id)),
-  );
+  ).map((model) => {
+    if (catalogIds.has(model.id)) {
+      return model;
+    }
+    const capped = withWindowedOutputCap(model);
+    return listedReasoning.has(model.id)
+      ? withListedThinking(capped, listedReasoning.get(model.id))
+      : capped;
+  });
+}
+
+/**
+ * Headers for every chat request. The User-Agent identifies the plugin, since the OpenAI client
+ * otherwise sends its own. Gemma 4 keeps its prompt cache per replica, so every turn of a session
+ * carries the same `x-session-affinity` and reaches the same replica; `prompt_cache_key` does not
+ * route it.
+ */
+export function sarvamTurnHeaders(ctx: {
+  modelId: string;
+  sessionId?: string;
+}): Record<string, string> {
+  const sessionId = ctx.sessionId?.trim();
+  return {
+    "User-Agent": USER_AGENT,
+    ...(ctx.modelId === "gemma4" && sessionId ? { "x-session-affinity": sessionId } : {}),
+  };
 }
 
 export default defineSingleProviderPluginEntry({
@@ -137,5 +172,6 @@ export default defineSingleProviderPluginEntry({
       // for its listing falls back to the catalog below.
       liveModelDiscovery: { authentication: "none", projectRows: projectSarvamModels },
     },
+    resolveTransportTurnState: (ctx) => ({ headers: sarvamTurnHeaders(ctx) }),
   },
 });

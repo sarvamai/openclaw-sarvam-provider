@@ -37,9 +37,10 @@ To add the key to an existing setup without changing anything else:
 openclaw models auth paste-api-key --provider sarvam
 ```
 
-For scripted installs:
+For scripted installs, accept the plugin's capabilities on install, since there is no prompt:
 
 ```bash
+openclaw plugins install @sarvamai/openclaw-provider --accept-capabilities
 openclaw onboard --non-interactive --accept-risk --skip-health \
   --auth-choice sarvam-api-key \
   --sarvam-api-key "$SARVAM_API_KEY"
@@ -57,7 +58,7 @@ Provisioned Throughput models, which need a dedicated deployment, and non-chat m
 | -------------------------------------------- | ----------- | --------- | ---------------------------- |
 | `sarvam/sarvam-105b`                         | text        | 128,000   | off, low, medium, high (low) |
 | `sarvam/sarvam-105b-conversations`           | text        | 32,000    | off                          |
-| `sarvam/glm5.3`                              | text        | 1,048,576 | low, high, max (max)         |
+| `sarvam/glm5.3`                              | text        | 1,048,576 | low, high, max (high)        |
 | `sarvam/glm5.3-flash`                        | text, image | 1,048,576 | low, high, max (high)        |
 | `sarvam/deepseekv4.1-flash-1214`             | text, image | 1,048,576 | off, low, high, max (high)   |
 | `sarvam/deepseekv4.1-flash-1017`             | text, image | 1,048,576 | off, low, high, max (high)   |
@@ -68,9 +69,12 @@ Provisioned Throughput models, which need a dedicated deployment, and non-chat m
 Choose a level with `/think <level>` or `openclaw agent --thinking <level>`. OpenClaw sends it as
 `reasoning_effort`; `off` sends `none`, which turns reasoning off.
 
-- GLM-5.3 and GLM-5.3 Flash always reason and accept only `low`, `high` and `max`.
+- GLM-5.3 and GLM-5.3 Flash always reason and accept only `low`, `high` and `max`. GLM-5.3 defaults to `high`
+  here, not to the server's `max`: at `max` it can spend the whole output cap on reasoning and return no answer.
 - Qwen 3.8 27B reasons unless thinking is off; it has no effort levels.
 - Gemma 4 reasons only when you choose a level.
+- Gemma 4 keeps its prompt cache per replica, so every turn of a session carries the same `x-session-affinity`
+  header and reaches the same replica.
 - Every request carries a 32,768-token output cap (8,192 on Sarvam 105B Conversations). Reasoning counts toward it.
 - Sarvam 105B Conversations is the voice-agent variant and runs without reasoning.
 
@@ -99,13 +103,19 @@ gateway's `/models` without a key; if the gateway requires one there, the plugin
 
 Chat requests (your messages, tool definitions and results) and your API key go to
 `https://api.sarvam.ai/v2/chat/completions`, or to your custom endpoint. The model listing request carries no key.
-The plugin itself logs nothing and keeps no state between turns.
+Requests carry `User-Agent: openclaw-sarvam-provider/<version>`. The plugin itself logs nothing and keeps no state
+between turns.
+
+## Known limitations
+
+- **One Sarvam provider at a time.** The community package `openclaw-sarvam-provider` on npm also registers the
+  `sarvam` provider id. Install only one of them.
 
 ## Compatibility
 
 The plugin uses OpenClaw's provider SDK, which is versioned with OpenClaw. It declares OpenClaw 2026.12.12 as its
-minimum (`openclaw.install.minHostVersion`). CI runs the tests against the OpenClaw version the plugin was built
-with and the latest release, and nightly against the latest release.
+minimum (`openclaw.install.minHostVersion`). CI runs the tests against that minimum, the OpenClaw version the
+plugin was built with and the latest release, and nightly against the latest release.
 
 ## Development
 

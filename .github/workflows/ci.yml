@@ -1,6 +1,7 @@
-# Typecheck, unit tests, build, package contents and ClawHub's plugin inspector, against the OpenClaw version
-# the plugin is built with and the latest release, on pushes and PRs, and nightly against the latest release
-# to catch plugin-SDK drift early. No secrets and no calls to Sarvam: the tests use a recorded model listing.
+# Typecheck, unit tests, build, package contents and ClawHub's plugin inspector, against the minimum OpenClaw
+# version the plugin declares, the version it is built with and the latest release, on pushes and PRs, and
+# nightly against the latest release to catch plugin-SDK drift early. No secrets and no calls to Sarvam: the
+# tests use a recorded model listing.
 name: CI
 
 on:
@@ -23,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        openclaw: ${{ fromJSON(github.event_name == 'schedule' && '["latest"]' || '["pinned", "latest"]') }}
+        openclaw: ${{ fromJSON(github.event_name == 'schedule' && '["latest"]' || '["minimum", "pinned", "latest"]') }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,6 +39,10 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      - name: Use the minimum OpenClaw
+        if: matrix.openclaw == 'minimum'
+        run: npm install --no-save "openclaw@$(node -p 'require("./package.json").peerDependencies.openclaw.replace(">=", "")')"
 
       - name: Use the latest OpenClaw
         if: matrix.openclaw == 'latest'
