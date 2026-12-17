@@ -109,8 +109,8 @@ describe("live model discovery", () => {
 
   // Accepted `reasoning_effort` values and server defaults from the model pages on docs.sarvam.ai
   // (Open-weight models > Reasoning, and the Sarvam 105B page), checked 2026-12-17. GLM-5.3 is the
-  // exception: the server defaults to `max`, which can spend the whole output cap on reasoning,
-  // so the plugin defaults it to `high` and keeps `max` as an opt-in.
+  // exception: the server defaults to `max`, which on long tasks can spend the whole output cap on
+  // reasoning, so the plugin defaults it to `high` and keeps `max` as an opt-in.
   it.each([
     ["sarvam-105b", ["none", "low", "medium", "high"], "low"],
     ["glm5.3", ["low", "high", "max"], "high"],

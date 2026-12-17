@@ -70,7 +70,8 @@ Choose a level with `/think <level>` or `openclaw agent --thinking <level>`. Ope
 `reasoning_effort`; `off` sends `none`, which turns reasoning off.
 
 - GLM-5.3 and GLM-5.3 Flash always reason and accept only `low`, `high` and `max`. GLM-5.3 defaults to `high`
-  here, not to the server's `max`: at `max` it can spend the whole output cap on reasoning and return no answer.
+  here, not to the server's `max`: on long tasks, `max` can spend the whole output cap on reasoning and return no
+  answer. Short tasks finish fine at `max`.
 - Qwen 3.8 27B reasons unless thinking is off; it has no effort levels.
 - Gemma 4 reasons only when you choose a level.
 - Gemma 4 keeps its prompt cache per replica, so every turn of a session carries the same `x-session-affinity`
