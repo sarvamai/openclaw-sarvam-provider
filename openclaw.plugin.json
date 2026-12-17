@@ -1,0 +1,416 @@
+{
+  "id": "sarvam",
+  "categories": [
+    "models"
+  ],
+  "name": "Sarvam AI",
+  "description": "Sarvam AI model provider: Sarvam 105B and serverless open-weight chat models through Sarvam's OpenAI-compatible API.",
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "sarvam"
+  ],
+  "providerNames": {
+    "sarvam": "Sarvam AI"
+  },
+  "providerEndpoints": [
+    {
+      "endpointClass": "sarvam-native",
+      "hosts": [
+        "api.sarvam.ai"
+      ]
+    }
+  ],
+  "providerRequest": {
+    "providers": {
+      "sarvam": {
+        "family": "sarvam"
+      }
+    }
+  },
+  "setup": {
+    "providers": [
+      {
+        "id": "sarvam",
+        "envVars": [
+          "SARVAM_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "sarvam",
+      "method": "api-key",
+      "choiceId": "sarvam-api-key",
+      "appGuidedSecret": true,
+      "choiceLabel": "Sarvam AI API key",
+      "choiceHint": "OpenAI-compatible chat API hosted in India",
+      "groupId": "sarvam",
+      "groupLabel": "Sarvam AI",
+      "groupHint": "Sarvam 105B and open-weight models",
+      "optionKey": "sarvamApiKey",
+      "cliFlag": "--sarvam-api-key",
+      "cliOption": "--sarvam-api-key <key>",
+      "cliDescription": "Sarvam AI API key"
+    }
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "modelCatalog": {
+    "providers": {
+      "sarvam": {
+        "baseUrl": "https://api.sarvam.ai/v2",
+        "api": "openai-completions",
+        "defaultModel": "sarvam-105b",
+        "models": [
+          {
+            "id": "sarvam-105b",
+            "name": "Sarvam 105B",
+            "family": "sarvam",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 128000,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0.10638298,
+              "output": 0.26595745,
+              "cacheRead": 0.00265957,
+              "cacheWrite": 0
+            },
+            "thinkingLevelMap": {
+              "off": "none",
+              "minimal": "low",
+              "low": "low",
+              "medium": "medium",
+              "high": "high",
+              "xhigh": null,
+              "max": null
+            },
+            "compat": {
+              "supportsUsageInStreaming": true,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportedReasoningEfforts": [
+                "none",
+                "low",
+                "medium",
+                "high"
+              ],
+              "defaultThinkingLevel": "low"
+            }
+          },
+          {
+            "id": "sarvam-105b-conversations",
+            "name": "Sarvam 105B Conversations",
+            "family": "sarvam",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 0.10638298,
+              "output": 0.26595745,
+              "cacheRead": 0.00265957,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "supportsUsageInStreaming": true,
+              "supportsDeveloperRole": false
+            }
+          },
+          {
+            "id": "glm5.3",
+            "name": "GLM-5.3",
+            "family": "zai",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 1.34042553,
+              "output": 4.14893617,
+              "cacheRead": 0.21276596,
+              "cacheWrite": 0
+            },
+            "thinkingLevelMap": {
+              "off": null,
+              "minimal": null,
+              "low": "low",
+              "medium": null,
+              "high": "high",
+              "xhigh": null,
+              "max": "max"
+            },
+            "compat": {
+              "supportsUsageInStreaming": true,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "high",
+                "max"
+              ],
+              "defaultThinkingLevel": "max",
+              "thinkingRequired": true
+            }
+          },
+          {
+            "id": "glm5.3-flash",
+            "name": "GLM-5.3 Flash",
+            "family": "zai",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0.14361702,
+              "output": 0.4787234,
+              "cacheRead": 0.02659574,
+              "cacheWrite": 0
+            },
+            "thinkingLevelMap": {
+              "off": null,
+              "minimal": null,
+              "low": "low",
+              "medium": null,
+              "high": "high",
+              "xhigh": null,
+              "max": "max"
+            },
+            "compat": {
+              "supportsUsageInStreaming": true,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportedReasoningEfforts": [
+                "low",
+                "high",
+                "max"
+              ],
+              "defaultThinkingLevel": "high",
+              "thinkingRequired": true
+            }
+          },
+          {
+            "id": "deepseekv4.1-flash-1214",
+            "name": "DeepSeek V4.1 Flash 1214",
+            "family": "deepseek",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0.14893617,
+              "output": 0.58510638,
+              "cacheRead": 0.00265957,
+              "cacheWrite": 0
+            },
+            "thinkingLevelMap": {
+              "off": "none",
+              "minimal": "low",
+              "low": "low",
+              "medium": "high",
+              "high": "high",
+              "xhigh": "max",
+              "max": "max"
+            },
+            "compat": {
+              "supportsUsageInStreaming": true,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportedReasoningEfforts": [
+                "none",
+                "low",
+                "high",
+                "max"
+              ],
+              "defaultThinkingLevel": "high"
+            }
+          },
+          {
+            "id": "deepseekv4.1-flash-1017",
+            "name": "DeepSeek V4.1 Flash 1017",
+            "family": "deepseek",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0.14893617,
+              "output": 0.58510638,
+              "cacheRead": 0.00265957,
+              "cacheWrite": 0
+            },
+            "thinkingLevelMap": {
+              "off": "none",
+              "minimal": "low",
+              "low": "low",
+              "medium": "high",
+              "high": "high",
+              "xhigh": "max",
+              "max": "max"
+            },
+            "compat": {
+              "supportsUsageInStreaming": true,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportedReasoningEfforts": [
+                "none",
+                "low",
+                "high",
+                "max"
+              ],
+              "defaultThinkingLevel": "high"
+            }
+          },
+          {
+            "id": "deepseekv4.1-flash-1017-interactive",
+            "name": "DeepSeek V4.1 Flash 1017 Interactive",
+            "family": "deepseek",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0.26595745,
+              "output": 1.11702128,
+              "cacheRead": 0.00531915,
+              "cacheWrite": 0
+            },
+            "thinkingLevelMap": {
+              "off": "none",
+              "minimal": "low",
+              "low": "low",
+              "medium": "high",
+              "high": "high",
+              "xhigh": "max",
+              "max": "max"
+            },
+            "compat": {
+              "supportsUsageInStreaming": true,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportedReasoningEfforts": [
+                "none",
+                "low",
+                "high",
+                "max"
+              ],
+              "defaultThinkingLevel": "high"
+            }
+          },
+          {
+            "id": "qwen38-27b",
+            "name": "Qwen 3.8 27B",
+            "family": "qwen",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 262144,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0.19148936,
+              "output": 2.44680851,
+              "cacheRead": 0.05319149,
+              "cacheWrite": 0
+            },
+            "thinkingLevelMap": {
+              "off": "none",
+              "minimal": null,
+              "medium": null,
+              "high": null,
+              "xhigh": null,
+              "max": null
+            },
+            "compat": {
+              "supportsUsageInStreaming": true,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportedReasoningEfforts": [
+                "none"
+              ],
+              "defaultThinkingLevel": "low",
+              "thinkingLevels": [
+                "off",
+                "low"
+              ],
+              "thinkingLevelLabels": {
+                "low": "on"
+              }
+            }
+          },
+          {
+            "id": "gemma4",
+            "name": "Gemma 4 31B",
+            "family": "google",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 262144,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0.37234043,
+              "output": 0.95744681,
+              "cacheRead": 0.10638298,
+              "cacheWrite": 0
+            },
+            "thinkingLevelMap": {
+              "off": "none",
+              "minimal": "low",
+              "low": "low",
+              "medium": "high",
+              "high": "high",
+              "xhigh": null,
+              "max": "max"
+            },
+            "compat": {
+              "supportsUsageInStreaming": true,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": true,
+              "supportedReasoningEfforts": [
+                "none",
+                "low",
+                "high",
+                "max"
+              ],
+              "defaultThinkingLevel": "off"
+            }
+          }
+        ]
+      }
+    },
+    "discovery": {
+      "sarvam": "refreshable"
+    }
+  },
+  "reload": {
+    "turnHandover": true
+  }
+}

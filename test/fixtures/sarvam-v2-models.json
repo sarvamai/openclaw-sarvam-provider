@@ -1,0 +1,405 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "glm5.3-flash",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "chat",
+      "access": "standard",
+      "display_name": "GLM 5.3 Flash",
+      "context_length": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": true,
+      "supports_tools": true,
+      "reasoning": {
+        "can_disable": false,
+        "default_on": true,
+        "efforts": [
+          "low",
+          "high",
+          "max"
+        ],
+        "default_effort": "high"
+      },
+      "status": "ga"
+    },
+    {
+      "id": "glm5.3",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "chat",
+      "access": "standard",
+      "display_name": "GLM 5.3",
+      "context_length": 1048576,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": false,
+      "supports_tools": true,
+      "reasoning": {
+        "can_disable": false,
+        "default_on": true,
+        "efforts": [
+          "low",
+          "high",
+          "max"
+        ],
+        "default_effort": "max"
+      },
+      "status": "ga"
+    },
+    {
+      "id": "gemma4",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "chat",
+      "access": "standard",
+      "display_name": "Gemma 4 31B",
+      "context_length": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": true,
+      "supports_tools": true,
+      "reasoning": null,
+      "status": "ga"
+    },
+    {
+      "id": "sarvam-105b",
+      "object": "model",
+      "owned_by": "sarvam",
+      "type": "chat",
+      "access": "standard",
+      "display_name": "Sarvam 105B",
+      "context_length": 128000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": false,
+      "supports_tools": true,
+      "reasoning": {
+        "can_disable": true,
+        "default_on": true,
+        "efforts": [
+          "none",
+          "low",
+          "medium",
+          "high"
+        ],
+        "default_effort": "low",
+        "disable_with": {
+          "reasoning_effort": "none"
+        }
+      },
+      "status": "ga"
+    },
+    {
+      "id": "sarvam-105b-conversations",
+      "object": "model",
+      "owned_by": "sarvam",
+      "type": "chat",
+      "access": "standard",
+      "display_name": "Sarvam 105B Conversations",
+      "context_length": 32000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": false,
+      "supports_tools": true,
+      "reasoning": null,
+      "status": "ga"
+    },
+    {
+      "id": "deepseekv4.1-flash-1017",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "chat",
+      "access": "standard",
+      "display_name": "DeepSeek V4.1 Flash 1017",
+      "context_length": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": true,
+      "supports_tools": true,
+      "reasoning": {
+        "can_disable": true,
+        "default_on": true,
+        "efforts": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "default_effort": "high",
+        "disable_with": {
+          "reasoning_effort": "none"
+        }
+      },
+      "status": "ga"
+    },
+    {
+      "id": "deepseekv4.1-flash-1017-interactive",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "chat",
+      "access": "standard",
+      "display_name": "DeepSeek V4.1 Flash 1017 Interactive",
+      "context_length": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": true,
+      "supports_tools": true,
+      "reasoning": {
+        "can_disable": true,
+        "default_on": true,
+        "efforts": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "default_effort": "high",
+        "disable_with": {
+          "reasoning_effort": "none"
+        }
+      },
+      "status": "ga"
+    },
+    {
+      "id": "deepseekv4.1-flash-1214",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "chat",
+      "access": "standard",
+      "display_name": "DeepSeek V4.1 Flash 1214",
+      "context_length": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": true,
+      "supports_tools": true,
+      "reasoning": {
+        "can_disable": true,
+        "default_on": true,
+        "efforts": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "default_effort": "high",
+        "disable_with": {
+          "reasoning_effort": "none"
+        }
+      },
+      "status": "ga"
+    },
+    {
+      "id": "clef",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "decision",
+      "access": "standard",
+      "display_name": "Clef",
+      "context_length": 65536,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "probabilities"
+        ]
+      },
+      "supports_image_input": false,
+      "supports_tools": false,
+      "status": "ga"
+    },
+    {
+      "id": "sarvam-prism",
+      "object": "model",
+      "owned_by": "sarvam",
+      "type": "decision",
+      "access": "standard",
+      "display_name": "Sarvam Prism",
+      "context_length": 32768,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "probabilities"
+        ]
+      },
+      "supports_image_input": false,
+      "supports_tools": false,
+      "status": "ga"
+    },
+    {
+      "id": "embeddinggemma-2",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "embedding",
+      "access": "standard",
+      "display_name": "EmbeddingGemma 2",
+      "context_length": 8192,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "embedding"
+        ]
+      },
+      "supports_image_input": false,
+      "supports_tools": false,
+      "status": "ga"
+    },
+    {
+      "id": "qwen38-27b",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "chat",
+      "access": "standard",
+      "display_name": "Qwen 3.8 27B",
+      "context_length": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": true,
+      "supports_tools": true,
+      "reasoning": {
+        "can_disable": true,
+        "default_on": true,
+        "efforts": [
+          "none"
+        ],
+        "disable_with": {
+          "reasoning_effort": "none"
+        }
+      },
+      "status": "ga"
+    },
+    {
+      "id": "deepseekv4-pro",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "chat",
+      "access": "provisioned",
+      "display_name": "DeepSeek V4 Pro",
+      "context_length": 1000000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": false,
+      "supports_tools": true,
+      "reasoning": {
+        "can_disable": true,
+        "default_on": true,
+        "efforts": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "default_effort": "high",
+        "disable_with": {
+          "reasoning_effort": "none"
+        }
+      },
+      "status": "beta"
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "object": "model",
+      "owned_by": "open-source",
+      "type": "chat",
+      "access": "provisioned",
+      "display_name": "Kimi K3.1 Pro",
+      "context_length": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "supports_image_input": true,
+      "supports_tools": true,
+      "reasoning": {
+        "can_disable": false,
+        "default_on": true,
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "max"
+        ]
+      },
+      "status": "beta"
+    }
+  ]
+}
