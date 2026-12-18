@@ -13,5 +13,6 @@
 - Requests carry `User-Agent: openclaw-sarvam-provider/<version>`, and every turn of a Gemma 4 session carries the
   same `x-session-affinity`, so it keeps hitting the prompt cache.
 - A listed model the catalog does not describe gets an output cap of a quarter of its context window.
-- Catalog models use their full output limits (131,072 on GLM-5.3, 384,000 on DeepSeek V4.1 Flash, 128,000 on
-  Sarvam 105B) instead of 32,768, so long reasoning tasks reach the answer.
+- GLM-5.3, GLM-5.3 Flash and DeepSeek V4.1 Flash get a 131,072-token output cap, so long reasoning tasks reach the
+  answer. Sarvam 105B and Qwen 3.8 27B keep 32,768 and Sarvam 105B Conversations gets 8,192, so a long code prompt
+  plus the cap stays inside their windows.

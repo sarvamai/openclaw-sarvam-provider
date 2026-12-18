@@ -215,7 +215,32 @@ describe("output cap of a model the catalog does not describe", () => {
     const models = (await runSarvamCatalog()).models ?? [];
     expect(models.find((model) => model.id === "sarvam-small")?.maxTokens).toBe(8192);
     // A catalog model keeps its own cap.
-    expect(models.find((model) => model.id === "sarvam-105b")?.maxTokens).toBe(128_000);
+    expect(models.find((model) => model.id === "sarvam-105b")?.maxTokens).toBe(32_768);
+  });
+});
+
+describe("output cap of a catalog model", () => {
+  // Sarvam refuses a request whose real prompt tokens plus the cap exceed the window, and OpenClaw
+  // lowers the cap only by an estimate of the prompt (about characters / 4), which code exceeds.
+  // So every cap stays well below the window: 131,072 where long reasoning needs it and the 1M
+  // window leaves room, 32,768 (8,192 on the 32K Conversations model) elsewhere.
+  it.each([
+    ["sarvam-105b", 32_768],
+    ["sarvam-105b-conversations", 8_192],
+    ["glm5.3", 131_072],
+    ["glm5.3-flash", 131_072],
+    ["deepseekv4.1-flash-1214", 131_072],
+    ["deepseekv4.1-flash-1017", 131_072],
+    ["deepseekv4.1-flash-1017-interactive", 131_072],
+    ["qwen38-27b", 32_768],
+    ["gemma4", 32_768],
+  ])("caps %s output at %i, under half its window", async (id, cap) => {
+    serveListing(sarvamListing);
+    const model = ((await runSarvamCatalog()).models ?? []).find((entry) => entry.id === id) as
+      | { maxTokens?: number; contextWindow?: number }
+      | undefined;
+    expect(model?.maxTokens).toBe(cap);
+    expect(model?.maxTokens).toBeLessThan((model?.contextWindow ?? 0) / 2);
   });
 });
 

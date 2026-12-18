@@ -76,9 +76,10 @@ Choose a level with `/think <level>` or `openclaw agent --thinking <level>`. Ope
 - Gemma 4 reasons only when you choose a level.
 - Gemma 4 keeps its prompt cache per replica, so every turn of a session carries the same `x-session-affinity`
   header and reaches the same replica.
-- Each model's output cap is its full output limit (for example 131,072 on GLM-5.3 and 384,000 on DeepSeek V4.1
-  Flash), so long reasoning tasks are not cut off before the answer. Reasoning counts toward it, and OpenClaw lowers
-  the cap to fit the context window when the prompt is long.
+- The output cap is 131,072 tokens on GLM-5.3, GLM-5.3 Flash and DeepSeek V4.1 Flash, so long reasoning tasks reach
+  the answer, 8,192 on Sarvam 105B Conversations and 32,768 on Sarvam 105B, Qwen 3.8 27B and Gemma 4, so a long prompt still
+  fits their smaller windows. A listed model the catalog does not describe gets a quarter of its window. Reasoning counts toward the cap. A very long reasoning task on Qwen 3.8 27B can use it up before
+  the answer.
 - Sarvam 105B Conversations is the voice-agent variant and runs without reasoning.
 
 Prices in the catalog are Sarvam's rupee list prices per million tokens, converted to US dollars at ₹94 per USD
