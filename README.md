@@ -1,0 +1,150 @@
+# Sarvam AI Provider for OpenClaw
+
+[Sarvam AI](https://www.sarvam.ai) serves Sarvam 105B and open-weight models from India through an
+OpenAI-compatible chat API. This plugin adds Sarvam to [OpenClaw](https://openclaw.ai) as a model provider:
+save your API key through normal model auth, then use model refs like `sarvam/sarvam-105b`.
+
+Maintained by Sarvam AI.
+
+| Property      | Value                                     |
+| ------------- | ----------------------------------------- |
+| Provider id   | `sarvam`                                  |
+| Package       | `@sarvamai/openclaw-provider`             |
+| Auth env var  | `SARVAM_API_KEY`                          |
+| API           | OpenAI-compatible (`openai-completions`)  |
+| Base URL      | `https://api.sarvam.ai/v2`                |
+| Default model | `sarvam/sarvam-105b`                      |
+| Requires      | OpenClaw 2026.12.12 or later              |
+
+## Install
+
+```bash
+openclaw plugins install @sarvamai/openclaw-provider
+openclaw gateway restart
+```
+
+## Setup
+
+Create an API key in the [Sarvam dashboard](https://dashboard.sarvam.ai), then run:
+
+```bash
+openclaw onboard --auth-choice sarvam-api-key
+```
+
+To add the key to an existing setup without changing anything else:
+
+```bash
+openclaw models auth paste-api-key --provider sarvam
+```
+
+For scripted installs, accept the plugin's capabilities on install, since there is no prompt:
+
+```bash
+openclaw plugins install @sarvamai/openclaw-provider --accept-capabilities
+openclaw onboard --non-interactive --accept-risk --skip-health \
+  --auth-choice sarvam-api-key \
+  --sarvam-api-key "$SARVAM_API_KEY"
+```
+
+Or set `SARVAM_API_KEY` in the Gateway's environment.
+
+## Models
+
+The plugin lists the serverless chat models from the public `https://api.sarvam.ai/v2/models` listing, so new
+serverless Sarvam models appear without a plugin upgrade. The listing is fetched without your API key.
+Provisioned Throughput models, which need a dedicated deployment, and non-chat models are not offered for chat.
+
+| Model ref                                    | Input       | Context   | Thinking levels (default)    |
+| -------------------------------------------- | ----------- | --------- | ---------------------------- |
+| `sarvam/sarvam-105b`                         | text        | 128,000   | off, low, medium, high (low) |
+| `sarvam/sarvam-105b-conversations`           | text        | 32,000    | off                          |
+| `sarvam/glm5.3`                              | text        | 1,048,576 | low, high, max (high)        |
+| `sarvam/glm5.3-flash`                        | text, image | 1,048,576 | low, high, max (high)        |
+| `sarvam/deepseekv4.1-flash-1214`             | text, image | 1,048,576 | off, low, high, max (high)   |
+| `sarvam/deepseekv4.1-flash-1017`             | text, image | 1,048,576 | off, low, high, max (high)   |
+| `sarvam/deepseekv4.1-flash-1017-interactive` | text, image | 1,048,576 | off, low, high, max (high)   |
+| `sarvam/qwen38-27b`                          | text, image | 262,144   | off, on (on)                 |
+| `sarvam/gemma4`                              | text, image | 262,144   | off, low, high, max (off)    |
+
+Choose a level with `/think <level>` or `openclaw agent --thinking <level>`. OpenClaw sends it as
+`reasoning_effort`; `off` sends `none`, which turns reasoning off.
+
+- GLM-5.3 and GLM-5.3 Flash always reason and accept only `low`, `high` and `max`. GLM-5.3 defaults to `high`
+  here, not to the server's `max`: on long tasks, `max` can reason for tens of thousands of tokens more than `high`,
+  and reasoning is billed as output. Short tasks use little reasoning at either level.
+- Qwen 3.8 27B reasons unless thinking is off; it has no effort levels.
+- Gemma 4 reasons only when you choose a level.
+- Gemma 4 keeps its prompt cache per replica, so every turn of a session carries the same `x-session-affinity`
+  header and reaches the same replica.
+- The output cap is 131,072 tokens on GLM-5.3, GLM-5.3 Flash and DeepSeek V4.1 Flash, so long reasoning tasks reach
+  the answer, 8,192 on Sarvam 105B Conversations and 32,768 on Sarvam 105B, Qwen 3.8 27B and Gemma 4, so a long prompt still
+  fits their smaller windows. A listed model the catalog does not describe gets a quarter of its window. Reasoning counts toward the cap. A very long reasoning task on Qwen 3.8 27B can use it up before
+  the answer.
+- Sarvam 105B Conversations is the voice-agent variant and runs without reasoning.
+
+Prices in the catalog are Sarvam's rupee list prices per million tokens, converted to US dollars at ₹94 per USD
+(the rate of Sarvam's USD price view). Some models are on introductory pricing until the end of 2026; see
+[Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing) for current rates.
+
+## Custom endpoint
+
+To send requests through your own OpenAI-compatible gateway in front of Sarvam, set the provider base URL:
+
+```json5
+{
+  models: {
+    providers: {
+      sarvam: {
+        baseUrl: "https://llm-gateway.example.com/v2",
+        models: [{ id: "sarvam-105b" }, { id: "glm5.3" }],
+      },
+    },
+  },
+}
+```
+
+List the models you use under `models`. OpenClaw does not read a custom endpoint's model list, so a model left
+out is sent without its catalog entry: no thinking levels, output cap or context window. Listed models keep the
+plugin's catalog entry, but may not start at the plugin's default thinking level; choose one with `/think`.
+
+The key you saved for Sarvam is sent to that gateway with chat requests.
+
+## What is sent where
+
+Chat requests (your messages, tool definitions and results) and your API key go to
+`https://api.sarvam.ai/v2/chat/completions`, or to your custom endpoint. The model listing request carries no key.
+Requests carry `User-Agent: openclaw-sarvam-provider/<version>`. The plugin itself logs nothing and keeps no state
+between turns.
+
+## Known limitations
+
+- **One Sarvam provider at a time.** The community package `openclaw-sarvam-provider` on npm also registers the
+  `sarvam` provider id. Install only one of them.
+
+## Compatibility
+
+The plugin uses OpenClaw's provider SDK, which is versioned with OpenClaw. It declares OpenClaw 2026.12.12 as its
+minimum (`openclaw.install.minHostVersion`). CI runs the tests against that minimum, the OpenClaw version the
+plugin was built with and the latest release, and nightly against the latest release.
+
+## Development
+
+```bash
+npm install
+npm test            # offline tests
+npm run typecheck
+npm run build       # dist/index.js, loaded by OpenClaw at runtime
+SARVAM_API_KEY=... npm run test:live   # checks the catalog against the live API
+npx clawhub package validate .         # ClawHub's plugin inspector
+```
+
+## Links
+
+- [Sarvam API docs](https://docs.sarvam.ai)
+- [Chat completions](https://docs.sarvam.ai/api-reference-docs/chat-completion/overview)
+- [OpenClaw provider plugins](https://docs.openclaw.ai/plugins/sdk-provider-plugins)
+- [Issues](https://github.com/sarvamai/openclaw-sarvam-provider/issues)
+
+## License
+
+MIT

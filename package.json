@@ -1,0 +1,80 @@
+{
+  "name": "@sarvamai/openclaw-provider",
+  "version": "0.1.0",
+  "description": "Sarvam AI model provider plugin for OpenClaw",
+  "type": "module",
+  "license": "MIT",
+  "author": "Sarvam AI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sarvamai/openclaw-sarvam-provider.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sarvamai/openclaw-sarvam-provider/issues"
+  },
+  "homepage": "https://github.com/sarvamai/openclaw-sarvam-provider#readme",
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "sarvam",
+    "sarvam-ai",
+    "provider",
+    "models",
+    "india"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24.16.0"
+  },
+  "files": [
+    "index.ts",
+    "dist/",
+    "types/",
+    "assets/icon.png",
+    "openclaw.plugin.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "esbuild index.ts --bundle --platform=neutral --format=esm --external:openclaw/* --outfile=dist/index.js",
+    "test": "vitest run --exclude '**/*.live.test.ts'",
+    "test:live": "vitest run index.live.test.ts",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.12.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.25.12",
+    "openclaw": "2026.12.13",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "runtimeExtensions": [
+      "./dist/index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.12",
+      "minGatewayVersion": "2026.12.12"
+    },
+    "build": {
+      "openclawVersion": "2026.12.13",
+      "pluginSdkVersion": "2026.12.13"
+    },
+    "install": {
+      "npmSpec": "@sarvamai/openclaw-provider",
+      "clawhubSpec": "clawhub:@sarvamai/openclaw-provider",
+      "defaultChoice": "clawhub",
+      "minHostVersion": ">=2026.12.12"
+    }
+  }
+}

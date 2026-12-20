@@ -1,0 +1,76 @@
+# Typecheck, unit tests, build, package contents and ClawHub's plugin inspector, against the minimum OpenClaw
+# version the plugin declares, the version it is built with and the latest release, on pushes and PRs, and
+# nightly against the latest release to catch plugin-SDK drift early. No secrets and no calls to Sarvam: the
+# tests use a recorded model listing.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "45 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (OpenClaw ${{ matrix.openclaw }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        openclaw: ${{ fromJSON(github.event_name == 'schedule' && '["latest"]' || '["minimum", "pinned", "latest"]') }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Use the minimum OpenClaw
+        if: matrix.openclaw == 'minimum'
+        run: npm install --no-save "openclaw@$(node -p 'require("./package.json").peerDependencies.openclaw.replace(">=", "")')"
+
+      - name: Use the latest OpenClaw
+        if: matrix.openclaw == 'latest'
+        run: npm install --no-save openclaw@latest
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Package contents
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e '
+            const files = require("./pack.json")[0].files.map((f) => f.path).sort();
+            const want = ["CHANGELOG.md", "LICENSE", "README.md", "assets/icon.png", "dist/index.js", "index.ts",
+              "openclaw.plugin.json", "package.json", "types/openclaw-plugin-sdk.d.ts"];
+            if (JSON.stringify(files) !== JSON.stringify(want)) { console.error(files); process.exit(1); }
+          '
+
+      - name: ClawHub plugin inspector
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkg"
+          npm pack --pack-destination "$RUNNER_TEMP/pkg"
+          tar -xzf "$RUNNER_TEMP"/pkg/*.tgz -C "$RUNNER_TEMP/pkg"
+          cd "$RUNNER_TEMP/pkg/package"
+          npx --yes clawhub@0.28.0 package validate .
