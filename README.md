@@ -138,6 +138,16 @@ SARVAM_API_KEY=... npm run test:live   # checks the catalog against the live API
 npx clawhub package validate .         # ClawHub's plugin inspector
 ```
 
+## Releasing
+
+1. Bump `version` in `package.json`, add a `## <version>` entry to `CHANGELOG.md` and merge to `main`.
+2. Publish a GitHub Release (not a prerelease) whose tag is that version, e.g. `0.1.1`. The
+   [Publish workflow](.github/workflows/publish.yml) then tests, packs and publishes the same `.tgz` to npm and ClawHub.
+
+If npm succeeds but ClawHub fails (inspector findings, or the publication wait times out), use **Re-run failed jobs**
+on that run, or start the Publish workflow on the tag with `dry_run` off. A new run sees the version already on npm
+and publishes only to ClawHub.
+
 ## Links
 
 - [Sarvam API docs](https://docs.sarvam.ai)
