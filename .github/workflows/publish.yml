@@ -1,15 +1,27 @@
-# Publishes one release of @sarvamai/openclaw-provider to npm and ClawHub from the same tested .tgz, with GitHub
-# OIDC instead of tokens. Runs only from main, only when someone with write access starts it, and is a dry run unless that person
-# turns dry_run off.
+# Publishes @sarvamai/openclaw-provider to npm and ClawHub from one tested .tgz, with GitHub OIDC (trusted
+# publishing), so no registry token is stored in the repo.
 #
-# Before the first run: the package must already exist on both registries (npm and ClawHub can't create a package
-# over OIDC), so publish 0.1.0 once by hand, then add this workflow as a trusted publisher:
+# To release: bump the version in package.json, add a "## <version>" CHANGELOG entry,
+# merge to main, then publish a GitHub Release whose tag is that version (e.g. 0.1.1). The release starts a
+# workflow_dispatch run of this workflow on the tag, because ClawHub accepts OIDC publishes only from
+# workflow_dispatch runs. Starting this workflow by hand is a dry run unless dry_run is turned off, and a real
+# publish is refused unless it runs on a tag that matches the version and is on main.
+#
+# One-time setup: npm and ClawHub can't create a package over OIDC, so publish 0.1.0 by hand, then:
 #   npm:     npm trust github @sarvamai/openclaw-provider --file publish.yml --environment release --allow-publish
 #   ClawHub: clawhub package trusted-publisher set @sarvamai/openclaw-provider \
 #              --repository sarvamai/openclaw-sarvam-provider --workflow-filename publish.yml
+# and a repo admin limits the "release" environment to main and release tags, and adds a tag ruleset so only
+# admins can create version tags: the checks above live in this file, so the environment and tag rules are what
+# stop someone with write access from publishing an edited copy.
+# ClawHub can't be tied to an environment (a job that calls a reusable workflow can't set one), so on that side
+# the protection is who can push to this repo.
+# Create the release as a full release: prereleases, and prereleases promoted later, are not published.
 name: Publish
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -21,20 +33,46 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish
+  group: publish-${{ github.ref }}-${{ github.event_name }}-${{ inputs.dry_run }}
   cancel-in-progress: false
 
 jobs:
+  start:
+    name: Start the publish run
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # starts the workflow_dispatch run below; ClawHub OIDC needs that event
+    steps:
+      - name: Start a publish run on the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG" -f dry_run=false
+
   pack:
     name: Test and pack
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Check what is being published
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          grep -qx "## ${version//./\\.}" CHANGELOG.md || { echo "::error::CHANGELOG.md has no '## ${version}' entry"; exit 1; }
+          if [ "$DRY_RUN" != "true" ]; then
+            [ "$GITHUB_REF" = "refs/tags/${version}" ] || { echo "::error::a real publish must run on tag ${version}, not ${GITHUB_REF}"; exit 1; }
+            git merge-base --is-ancestor HEAD origin/main || { echo "::error::tag ${version} is not on main"; exit 1; }
+          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -51,10 +89,11 @@ jobs:
           npm test
 
       - name: Pack
-        run: |
-          npm pack
-          version="$(node -p 'require("./package.json").version')"
-          grep -q "^## ${version}\$" CHANGELOG.md || { echo "::error::CHANGELOG.md has no '## ${version}' entry"; exit 1; }
+        run: npm pack
+
+      - name: npm dry run
+        if: inputs.dry_run
+        run: npm publish ./*.tgz --access public --dry-run
 
       - name: Upload the package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -67,13 +106,14 @@ jobs:
   npm:
     name: Publish to npm
     needs: pack
-    # Repo admins restrict this environment to main; npm's trusted publisher requires it.
+    if: github.event_name == 'workflow_dispatch' && !inputs.dry_run
+    # Limited by repo admins to main and release tags; npm's trusted publisher requires it.
     environment: release
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
-      id-token: write # OIDC token for trusted publishing; also signs npm provenance
+      id-token: write # OIDC token for npm trusted publishing; also signs npm provenance
     steps:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -87,11 +127,16 @@ jobs:
           name: package
 
       - name: Publish
-        run: npm publish ./*.tgz --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          # Empty, so npm uses OIDC instead of setup-node's placeholder token (actions/setup-node#1440).
+          NODE_AUTH_TOKEN: ""
+        run: npm publish ./*.tgz --access public
 
   clawhub:
     name: Publish to ClawHub
     needs: [pack, npm]
+    # Also runs when npm was skipped for a dry run, never after a failure or without a packed .tgz.
+    if: ${{ !failure() && !cancelled() && needs.pack.result == 'success' }}
     permissions:
       actions: read # the called workflow downloads the package artifact
       contents: read
