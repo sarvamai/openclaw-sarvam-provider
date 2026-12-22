@@ -96,7 +96,10 @@ To send requests through your own OpenAI-compatible gateway in front of Sarvam, 
     providers: {
       sarvam: {
         baseUrl: "https://llm-gateway.example.com/v2",
-        models: [{ id: "sarvam-105b" }, { id: "glm5.3" }],
+        models: [
+          { id: "sarvam-105b", name: "Sarvam 105B" },
+          { id: "glm5.3", name: "GLM 5.3" },
+        ],
       },
     },
   },
