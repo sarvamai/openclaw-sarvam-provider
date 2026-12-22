@@ -94,7 +94,14 @@ jobs:
 
       - name: npm dry run
         if: inputs.dry_run
-        run: npm publish ./*.tgz --access public --dry-run
+        # npm refuses a dry run of a version that is already published, so check that first.
+        run: |
+          spec="$(tar -xOzf ./*.tgz package/package.json | node -p 'const p = JSON.parse(require("fs").readFileSync(0, "utf8")); p.name + "@" + p.version')"
+          if npm view "$spec" version >/dev/null 2>&1; then
+            echo "::notice::${spec} is already on npm; bump the version to dry-run a new release"
+          else
+            npm publish ./*.tgz --access public --dry-run
+          fi
 
       - name: Upload the package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
