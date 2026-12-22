@@ -96,7 +96,10 @@ To send requests through your own OpenAI-compatible gateway in front of Sarvam, 
     providers: {
       sarvam: {
         baseUrl: "https://llm-gateway.example.com/v2",
-        models: [{ id: "sarvam-105b" }, { id: "glm5.3" }],
+        models: [
+          { id: "sarvam-105b", name: "Sarvam 105B" },
+          { id: "glm5.3", name: "GLM 5.3" },
+        ],
       },
     },
   },
@@ -135,18 +138,40 @@ npm test            # offline tests
 npm run typecheck
 npm run build       # dist/index.js, loaded by OpenClaw at runtime
 SARVAM_API_KEY=... npm run test:live   # checks the catalog against the live API
-npx clawhub package validate .         # ClawHub's plugin inspector
+npx clawhub@0.28.0 package validate .  # ClawHub's plugin inspector
 ```
 
 ## Releasing
 
-1. Bump `version` in `package.json`, add a `## <version>` entry to `CHANGELOG.md` and merge to `main`.
-2. Publish a GitHub Release (not a prerelease) whose tag is that version, e.g. `0.1.1`. The
-   [Publish workflow](.github/workflows/publish.yml) then tests, packs and publishes the same `.tgz` to npm and ClawHub.
+1. Run `npm version <version> --no-git-tag-version` (updates `package.json` and `package-lock.json`), add an entry
+   whose heading is exactly `## <version>` (no brackets or date) to `CHANGELOG.md`, and merge to `main`.
+2. A repo admin publishes a GitHub Release (not a prerelease) whose tag is that version, e.g. `0.1.1`, on `main`.
+   Only admins can create version tags (ruleset `release-tags`). The [Publish workflow](.github/workflows/publish.yml)
+   then tests, packs and publishes the `.tgz` to npm.
+3. When that Publish run is green, publish the same `.tgz` to ClawHub by hand. Until then ClawHub, which
+   `openclaw plugins install` uses by default, keeps serving the previous version. Publishing rights come from the
+   `sarvamai` publisher on ClawHub, not from GitHub: whoever runs this must be a member of that publisher and logged in
+   with `npx clawhub@0.28.0 login`.
 
-If npm succeeds but ClawHub fails (inspector findings, or the publication wait times out), use **Re-run failed jobs**
-on that run, or start the Publish workflow on the tag with `dry_run` off. A new run sees the version already on npm
-and publishes only to ClawHub.
+   ```bash
+   version=<version>
+   commit="$(git ls-remote https://github.com/sarvamai/openclaw-sarvam-provider \
+     "refs/tags/${version}^{}" "refs/tags/${version}" | tail -1 | cut -f1)"
+   [ -n "$commit" ] || echo "No ${version} tag on GitHub yet: publish the GitHub Release (step 2) first."
+   npm pack "@sarvamai/openclaw-provider@${version}"
+   npx clawhub@0.28.0 package publish "./sarvamai-openclaw-provider-${version}.tgz" --owner sarvamai \
+     --source-repo sarvamai/openclaw-sarvam-provider --source-ref "refs/tags/${version}" \
+     --source-commit "$commit" --dry-run
+   ```
+
+   The commit comes from the release tag: npm records no `gitHead` for the `.tgz` the workflow publishes. The dry
+   run checks the package, not the publisher: it doesn't verify `--owner` or your membership. If it looks right, run
+   the last command again without `--dry-run`. ClawHub then runs security scans before the version becomes public.
+
+Once a ClawHub trusted publisher is set up for this repo and the repo variable `CLAWHUB_PUBLISH` is `true`, the
+workflow publishes to ClawHub as well, and step 3 is not needed. If npm then succeeds but ClawHub fails (inspector
+findings, or the publication wait times out), use **Re-run failed jobs** on that run, or start the Publish workflow on
+the tag with `dry_run` off. A new run sees the version already on npm and publishes only to ClawHub.
 
 ## Links
 
