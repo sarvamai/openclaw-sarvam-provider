@@ -146,15 +146,19 @@ npx clawhub package validate .         # ClawHub's plugin inspector
 1. Bump `version` in `package.json`, add a `## <version>` entry to `CHANGELOG.md` and merge to `main`.
 2. Publish a GitHub Release (not a prerelease) whose tag is that version, e.g. `0.1.1`. The
    [Publish workflow](.github/workflows/publish.yml) then tests, packs and publishes the `.tgz` to npm.
-3. Publish the same `.tgz` to ClawHub by hand (a repo admin, logged in with `clawhub login`):
+3. Publish the same `.tgz` to ClawHub by hand. Publishing rights come from the `sarvamai` publisher on ClawHub,
+   not from GitHub: whoever runs this must be a member of that publisher and logged in with `clawhub login`.
 
    ```bash
-   npm pack @sarvamai/openclaw-provider@<version>
-   npx clawhub package publish ./sarvamai-openclaw-provider-<version>.tgz --owner sarvamai \
-     --source-repo sarvamai/openclaw-sarvam-provider --source-ref <version> --source-commit <commit sha> --dry-run
+   version=<version>
+   npm pack "@sarvamai/openclaw-provider@${version}"
+   npx clawhub package publish "./sarvamai-openclaw-provider-${version}.tgz" --owner sarvamai \
+     --source-repo sarvamai/openclaw-sarvam-provider --source-ref "refs/tags/${version}" \
+     --source-commit "$(npm view "@sarvamai/openclaw-provider@${version}" gitHead)" --dry-run
    ```
 
-   Then run it again without `--dry-run`.
+   The dry run checks the package, not the publisher: it doesn't verify `--owner` or your membership. If it looks
+   right, run it again without `--dry-run`. ClawHub then runs security scans before the version becomes public.
 
 Once a ClawHub trusted publisher is set up for this repo and the repo variable `CLAWHUB_PUBLISH` is `true`, the
 workflow publishes to ClawHub as well, and step 3 is not needed. If npm then succeeds but ClawHub fails (inspector
