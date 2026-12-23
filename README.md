@@ -97,8 +97,20 @@ To send requests through your own OpenAI-compatible gateway in front of Sarvam, 
       sarvam: {
         baseUrl: "https://llm-gateway.example.com/v2",
         models: [
-          { id: "sarvam-105b", name: "Sarvam 105B" },
-          { id: "glm5.3", name: "GLM 5.3" },
+          {
+            id: "sarvam-105b",
+            name: "Sarvam 105B",
+            compat: { supportedReasoningEfforts: ["none", "low", "medium", "high"], defaultThinkingLevel: "low" },
+          },
+          {
+            id: "glm5.3",
+            name: "GLM-5.3",
+            compat: {
+              supportedReasoningEfforts: ["low", "high", "max"],
+              thinkingLevels: ["low", "high", "max"],
+              defaultThinkingLevel: "high",
+            },
+          },
         ],
       },
     },
@@ -107,8 +119,33 @@ To send requests through your own OpenAI-compatible gateway in front of Sarvam, 
 ```
 
 List the models you use under `models`. OpenClaw does not read a custom endpoint's model list, so a model left
-out is sent without its catalog entry: no thinking levels, output cap or context window. Listed models keep the
-plugin's catalog entry, but may not start at the plugin's default thinking level; choose one with `/think`.
+out is sent without its catalog entry: no thinking levels, output cap or context window. Listed models keep their
+output cap and context window, but not their thinking levels, so give each one its levels under `compat`:
+`supportedReasoningEfforts` are the levels in the [Models](#models) table, with `off` written as `none`, and
+`defaultThinkingLevel` is the default shown there. GLM-5.3 and GLM-5.3 Flash also need `thinkingLevels`, as in the
+example: without it, OpenClaw accepts `off` for them and sends no level, so GLM keeps reasoning at the server's
+default (`max` on GLM-5.3, `high` on GLM-5.3 Flash). Pick only levels from the table: on a custom endpoint, OpenClaw
+may send a level outside it, such as `medium`, as a different level than the built-in catalog does.
+
+For Qwen 3.8 27B, whose levels are off and on, add this entry to `models`:
+
+```json5
+{
+  id: "qwen38-27b",
+  name: "Qwen 3.8 27B",
+  compat: {
+    supportedReasoningEfforts: ["none"],
+    thinkingLevels: ["off", "low"],
+    thinkingLevelLabels: { low: "on" },
+    defaultThinkingLevel: "low",
+  },
+}
+```
+
+Sarvam 105B Conversations needs no `compat`.
+
+Without `compat`, GLM-5.3 and GLM-5.3 Flash fail on OpenClaw 2026.12.18, which sends `medium`; they reject it with a
+400. Other models answer without it, but may start at OpenClaw's default level, and `off` may not turn reasoning off.
 
 The key you saved for Sarvam is sent to that gateway with chat requests.
 
