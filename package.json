@@ -1,6 +1,6 @@
 {
   "name": "@sarvamai/openclaw-provider",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sarvam AI model provider plugin for OpenClaw",
   "type": "module",
   "license": "MIT",

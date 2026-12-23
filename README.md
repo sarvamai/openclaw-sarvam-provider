@@ -144,8 +144,9 @@ For Qwen 3.8 27B, whose levels are off and on, add this entry to `models`:
 
 Sarvam 105B Conversations needs no `compat`.
 
-Without `compat`, GLM-5.3 and GLM-5.3 Flash fail on OpenClaw 2026.12.18, which sends `medium`; they reject it with a
-400. Other models answer without it, but may start at OpenClaw's default level, and `off` may not turn reasoning off.
+From OpenClaw 2026.12.18, GLM-5.3 and GLM-5.3 Flash fail without `compat`: OpenClaw sends `medium`, which they reject
+with a 400. Other models answer without it, but may start at OpenClaw's default level, and `off` may not turn
+reasoning off.
 
 The key you saved for Sarvam is sent to that gateway with chat requests.
 
