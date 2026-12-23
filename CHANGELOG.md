@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- README: the custom-endpoint example now sets each model's name and thinking levels. OpenClaw rejects a config whose
+  models have no `name`, and from OpenClaw 2026.12.18, Sarvam rejects GLM-5.3 and GLM-5.3 Flash requests with a 400
+  if the levels are missing. If you use a custom endpoint, add `name` and `compat` to your models as the README shows;
+  updating the plugin does not change your config.
+- No change to the plugin's code, models or defaults.
+
 ## 0.1.0
 
 - Sarvam AI provider for OpenClaw: API-key setup (`--sarvam-api-key` or `SARVAM_API_KEY`), Sarvam 105B as the
